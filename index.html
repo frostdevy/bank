@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Exodus – Crypto Wallet</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+
+        body {
+            background: #0b0e17;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 1.5rem;
+            background-image: radial-gradient(ellipse at 50% 0%, #1a2744 0%, #0b0e17 70%);
+        }
+
+        .wallet-container {
+            max-width: 420px;
+            width: 100%;
+            background: linear-gradient(145deg, #131d2e, #0e1625);
+            border-radius: 2rem;
+            padding: 1.8rem 1.5rem 1.8rem;
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.8), 0 0 0 1px #2a3a55 inset;
+            border: 1px solid #2a3a5533;
+        }
+
+        /* Header */
+        .wallet-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .logo-icon {
+            width: 36px;
+            height: 36px;
+            background: linear-gradient(135deg, #8b5cf6, #6d28d9);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 1.2rem;
+            color: white;
+        }
+
+        .logo-text {
+            font-weight: 700;
+            font-size: 1.4rem;
+            color: #f0f4ff;
+            letter-spacing: -0.5px;
+        }
+
+        .network-badge {
+            background: #1f2d45;
+            padding: 0.3rem 0.8rem;
+            border-radius: 2rem;
+            font-size: 0.65rem;
+            color: #8aadff;
+            border: 1px solid #2a3a55;
+            font-weight: 600;
+        }
+
+        /* Total Balance */
+        .total-balance {
+            background: linear-gradient(135deg, #1a2744, #0f1a2e);
+            border-radius: 1.5rem;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            border: 1px solid #2a3a55;
+            text-align: center;
+        }
+
+        .total-label {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            color: #7a8fb0;
+            letter-spacing: 1px;
+        }
+
+        .total-amount {
+            font-size: 2.8rem;
+            font-weight: 800;
+            color: #f0f4ff;
+            letter-spacing: -1px;
+        }
+
+        .total-amount .usd {
+            font-size: 1.2rem;
+            color: #7a8fb0;
+            font-weight: 600;
+        }
+
+        /* Assets */
+        .assets-section {
+            margin-bottom: 1.2rem;
+        }
+
+        .asset-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.8rem 1rem;
+            background: #111b2b;
+            border-radius: 1rem;
+            border: 1px solid #1a263a;
+            margin-bottom: 0.5rem;
+            transition: 0.2s;
+        }
+
+        .asset-item:hover {
+            background: #162131;
+            border-color: #2a3a55;
+        }
+
+        .asset-left {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+        }
+
+        .asset-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 0.8rem;
+            color: white;
+            flex-shrink: 0;
+        }
+
+        .asset-icon.btc {
+            background: linear-gradient(135deg, #f7931a, #e67e00);
+        }
+        .asset-icon.eth {
+            background: linear-gradient(135deg, #627eea, #4a66c9);
+        }
+        .asset-icon.usdt {
+            background: linear-gradient(135deg, #26a17b, #1a8a66);
+        }
+
+        .asset-info {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .asset-name {
+            color: #f0f4ff;
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+
+        .asset-sub {
+            color: #6a8bb0;
+            font-size: 0.7rem;
+        }
+
+        .asset-right {
+            text-align: right;
+        }
+
+        .asset-balance {
+            color: #f0f4ff;
+            font-weight: 700;
+            font-size: 0.95rem;
+        }
+
+        .asset-value {
+            color: #6a8bb0;
+            font-size: 0.7rem;
+        }
+
+        .asset-change {
+            color: #00d4a0;
+            font-size: 0.7rem;
+            font-weight: 600;
+        }
+
+        /* Bottom Nav */
+        .bottom-nav {
+            display: flex;
+            justify-content: space-around;
+            padding: 0.8rem 0 0.3rem;
+            border-top: 1px solid #1a263a;
+            margin-top: 0.5rem;
+        }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            color: #4a6a8a;
+            font-size: 0.6rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+            gap: 0.2rem;
+        }
+
+        .nav-item .nav-icon {
+            font-size: 1.4rem;
+        }
+
+        .nav-item.active {
+            color: #8b5cf6;
+        }
+
+        .nav-item:hover {
+            color: #8aadff;
+        }
+
+        /* Trust Button */
+        .trust-section {
+            margin-top: 1rem;
+            padding-top: 0.8rem;
+            border-top: 1px solid #1a263a;
+        }
+
+        .trust-btn {
+            width: 100%;
+            padding: 1rem;
+            background: linear-gradient(135deg, #8b5cf6, #6d28d9);
+            border: none;
+            border-radius: 1.2rem;
+            color: white;
+            font-weight: 700;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: 0.3s;
+            box-shadow: 0 6px 0 #4c1d95, 0 4px 20px #8b5cf633;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.6rem;
+        }
+
+        .trust-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 0 #4c1d95, 0 8px 30px #8b5cf655;
+        }
+
+        .trust-btn:active {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0 #4c1d95;
+        }
+
+        .trust-btn .icon {
+            font-size: 1.4rem;
+        }
+
+        .click-counter {
+            text-align: center;
+            font-size: 0.7rem;
+            color: #4a6a8a;
+            margin-top: 0.4rem;
+        }
+
+        .click-counter span {
+            color: #8b5cf6;
+            font-weight: 700;
+        }
+
+        /* Modal */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.85);
+            backdrop-filter: blur(8px);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            padding: 1.5rem;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal {
+            background: #161f31;
+            border-radius: 2rem;
+            padding: 2rem;
+            max-width: 400px;
+            width: 100%;
+            border: 1px solid #2a3a55;
+            box-shadow: 0 30px 80px rgba(0, 0, 0, 0.9);
+            animation: modalIn 0.3s ease-out;
+        }
+
+        @keyframes modalIn {
+            from {
+                opacity: 0;
+                transform: scale(0.9) translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+            }
+        }
+
+        .modal h2 {
+            color: #f0f4ff;
+            font-size: 1.3rem;
+            margin-bottom: 0.2rem;
+        }
+
+        .modal p {
+            color: #8aadff;
+            font-size: 0.85rem;
+            margin-bottom: 1.2rem;
+        }
+
+        .modal .asset-edit {
+            display: flex;
+            flex-direction: column;
+            gap: 0.8rem;
+            margin-bottom: 1.2rem;
+        }
+
+        .modal .asset-edit-row {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            background: #0e1625;
+            padding: 0.5rem 0.8rem;
+            border-radius: 1rem;
+            border: 1px solid #1a263a;
+        }
+
+        .modal .asset-edit-row .label {
+            color: #8aadff;
+            font-weight: 600;
+            font-size: 0.85rem;
+            min-width: 40px;
+        }
+
+        .modal .asset-edit-row input {
+            flex: 1;
+            padding: 0.5rem 0.8rem;
+            border-radius: 0.8rem;
+            border: 1px solid #2a3a55;
+            background: transparent;
+            color: #f0f4ff;
+            font-size: 1rem;
+            font-weight: 600;
+            outline: none;
+            min-width: 80px;
+        }
+
+        .modal .asset-edit-row input:focus {
+            border-color: #8b5cf6;
+            box-shadow: 0 0 20px #8b5cf622;
+        }
+
+        .modal .asset-edit-row .asset-label {
+            color: #f0f4ff;
+            font-weight: 700;
+            font-size: 0.85rem;
+            min-width: 40px;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 0.8rem;
+            margin-top: 0.5rem;
+        }
+
+        .modal-actions button {
+            flex: 1;
+            padding: 0.8rem;
+            border-radius: 1.2rem;
+            border: none;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.2s;
+            font-size: 0.95rem;
+        }
+
+        .save-btn {
+            background: #8b5cf6;
+            color: white;
+        }
+
+        .save-btn:hover {
+            background: #7c3aed;
+            transform: scale(1.02);
+        }
+
+        .cancel-btn {
+            background: #1f2d45;
+            color: #8aadff;
+            border: 1px solid #2a3a55;
+        }
+
+        .cancel-btn:hover {
+            background: #2a3d5a;
+        }
+
+        @media (max-width: 460px) {
+            .total-amount {
+                font-size: 2.2rem;
+            }
+            .wallet-container {
+                padding: 1.2rem;
+            }
+            .asset-item {
+                padding: 0.6rem 0.8rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="wallet-container">
+        <!-- Header -->
+        <div class="wallet-header">
+            <div class="logo">
+                <div class="logo-icon">⟠</div>
+                <span class="logo-text">Exodus</span>
+            </div>
+            <span class="network-badge">🔷 Mainnet</span>
+        </div>
+
+        <!-- Total Balance -->
+        <div class="total-balance">
+            <div class="total-label">Total Balance</div>
+            <div class="total-amount">
+                $<span id="totalBalance">35,000.00</span> <span class="usd">USD</span>
+            </div>
+        </div>
+
+        <!-- Assets -->
+        <div class="assets-section">
+            <!-- BTC -->
+            <div class="asset-item" data-asset="btc">
+                <div class="asset-left">
+                    <div class="asset-icon btc">₿</div>
+                    <div class="asset-info">
+                        <span class="asset-name">Bitcoin</span>
+                        <span class="asset-sub">BTC</span>
+                    </div>
+                </div>
+                <div class="asset-right">
+                    <div class="asset-balance" id="btcBalance">30,000.00</div>
+                    <div class="asset-value">$30,000.00</div>
+                    <div class="asset-change">+2.4%</div>
+                </div>
+            </div>
+
+            <!-- ETH -->
+            <div class="asset-item" data-asset="eth">
+                <div class="asset-left">
+                    <div class="asset-icon eth">⟠</div>
+                    <div class="asset-info">
+                        <span class="asset-name">Ethereum</span>
+                        <span class="asset-sub">ETH</span>
+                    </div>
+                </div>
+                <div class="asset-right">
+                    <div class="asset-balance" id="ethBalance">3,000.00</div>
+                    <div class="asset-value">$3,000.00</div>
+                    <div class="asset-change">+1.8%</div>
+                </div>
+            </div>
+
+            <!-- USDT -->
+            <div class="asset-item" data-asset="usdt">
+                <div class="asset-left">
+                    <div class="asset-icon usdt">₮</div>
+                    <div class="asset-info">
+                        <span class="asset-name">Tether</span>
+                        <span class="asset-sub">USDT</span>
+                    </div>
+                </div>
+                <div class="asset-right">
+                    <div class="asset-balance" id="usdtBalance">2,000.00</div>
+                    <div class="asset-value">$2,000.00</div>
+                    <div class="asset-change">+0.1%</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bottom Nav -->
+        <div class="bottom-nav">
+            <div class="nav-item active">
+                <span class="nav-icon">🏠</span>
+                <span>Wallet</span>
+            </div>
+            <div class="nav-item">
+                <span class="nav-icon">📊</span>
+                <span>Portfolio</span>
+            </div>
+            <div class="nav-item">
+                <span class="nav-icon">🔄</span>
+                <span>Swap</span>
+            </div>
+            <div class="nav-item">
+                <span class="nav-icon">📈</span>
+                <span>Earn</span>
+            </div>
+            <div class="nav-item">
+                <span class="nav-icon">⚙️</span>
+                <span>Settings</span>
+            </div>
+        </div>
+
+        <!-- Trust Button -->
+        <div class="trust-section">
+            <button class="trust-btn" id="trustBtn">
+                <span class="icon">🔐</span>
+                <span>Connect Trust Wallet</span>
+            </button>
+            <div class="click-counter">
+                Clicks: <span id="clickCount">0</span> / 3
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal -->
+    <div class="modal-overlay" id="modalOverlay">
+        <div class="modal">
+            <h2>✏️ Edit Balances</h2>
+            <p>Modify your crypto holdings</p>
+            <div class="asset-edit">
+                <div class="asset-edit-row">
+                    <span class="label">₿</span>
+                    <input type="number" id="editBtc" step="0.01" value="30000.00" min="0">
+                    <span class="asset-label">BTC</span>
+                </div>
+                <div class="asset-edit-row">
+                    <span class="label">⟠</span>
+                    <input type="number" id="editEth" step="0.01" value="3000.00" min="0">
+                    <span class="asset-label">ETH</span>
+                </div>
+                <div class="asset-edit-row">
+                    <span class="label">₮</span>
+                    <input type="number" id="editUsdt" step="0.01" value="2000.00" min="0">
+                    <span class="asset-label">USDT</span>
+                </div>
+            </div>
+            <div class="modal-actions">
+                <button class="cancel-btn" onclick="closeModal()">Cancel</button>
+                <button class="save-btn" onclick="saveBalances()">💾 Save</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // === State ===
+        let balances = {
+            btc: 30000.00,
+            eth: 3000.00,
+            usdt: 2000.00
+        };
+        let clickCount = 0;
+
+        // === DOM ===
+        const totalBalanceEl = document.getElementById('totalBalance');
+        const btcBalanceEl = document.getElementById('btcBalance');
+        const ethBalanceEl = document.getElementById('ethBalance');
+        const usdtBalanceEl = document.getElementById('usdtBalance');
+        const clickCountEl = document.getElementById('clickCount');
+        const trustBtn = document.getElementById('trustBtn');
+        const modalOverlay = document.getElementById('modalOverlay');
+        const editBtc = document.getElementById('editBtc');
+        const editEth = document.getElementById('editEth');
+        const editUsdt = document.getElementById('editUsdt');
+
+        // === Functions ===
+        function updateUI() {
+            const total = balances.btc + balances.eth + balances.usdt;
+            totalBalanceEl.textContent = total.toFixed(2);
+            btcBalanceEl.textContent = balances.btc.toFixed(2);
+            ethBalanceEl.textContent = balances.eth.toFixed(2);
+            usdtBalanceEl.textContent = balances.usdt.toFixed(2);
+            clickCountEl.textContent = clickCount;
+
+            // Update USD values
+            document.querySelectorAll('.asset-item').forEach(item => {
+                const asset = item.dataset.asset;
+                const valueEl = item.querySelector('.asset-value');
+                if (asset === 'btc') valueEl.textContent = `$${balances.btc.toFixed(2)}`;
+                else if (asset === 'eth') valueEl.textContent = `$${balances.eth.toFixed(2)}`;
+                else if (asset === 'usdt') valueEl.textContent = `$${balances.usdt.toFixed(2)}`;
+            });
+        }
+
+        function openModal() {
+            editBtc.value = balances.btc.toFixed(2);
+            editEth.value = balances.eth.toFixed(2);
+            editUsdt.value = balances.usdt.toFixed(2);
+            modalOverlay.classList.add('active');
+        }
+
+        function closeModal() {
+            modalOverlay.classList.remove('active');
+            if (clickCount === 0) {
+                trustBtn.innerHTML = `<span class="icon">🔐</span><span>Connect Trust Wallet</span>`;
+                trustBtn.style.background = 'linear-gradient(135deg, #8b5cf6, #6d28d9)';
+                trustBtn.style.boxShadow = '0 6px 0 #4c1d95, 0 4px 20px #8b5cf633';
+            }
+        }
+
+        function saveBalances() {
+            const btc = parseFloat(editBtc.value);
+            const eth = parseFloat(editEth.value);
+            const usdt = parseFloat(editUsdt.value);
+
+            if (isNaN(btc) || btc < 0 || isNaN(eth) || eth < 0 || isNaN(usdt) || usdt < 0) {
+                alert('Please enter valid numbers (≥ 0)');
+                return;
+            }
+
+            balances.btc = btc;
+            balances.eth = eth;
+            balances.usdt = usdt;
+            updateUI();
+            closeModal();
+        }
+
+        // === Trust Wallet Click ===
+        trustBtn.addEventListener('click', function() {
+            clickCount++;
+            updateUI();
+
+            if (clickCount === 1) {
+                trustBtn.innerHTML = `<span class="icon">🔐</span><span>Trust Wallet (1/3)</span>`;
+            } else if (clickCount === 2) {
+                trustBtn.innerHTML = `<span class="icon">🔐</span><span>Trust Wallet (2/3)</span>`;
+            } else if (clickCount >= 3) {
+                trustBtn.innerHTML = `<span class="icon">🔓</span><span>✨ Edit Balances ✨</span>`;
+                trustBtn.style.background = 'linear-gradient(135deg, #f7931a, #e67e00)';
+                trustBtn.style.boxShadow = '0 6px 0 #b35900, 0 4px 30px #f7931a55';
+                setTimeout(() => openModal(), 300);
+                clickCount = 0;
+                updateUI();
+            }
+
+            if (navigator.vibrate) navigator.vibrate(20);
+        });
+
+        // === Modal events ===
+        modalOverlay.addEventListener('click', function(e) {
+            if (e.target === this) closeModal();
+        });
+
+        document.querySelectorAll('.modal input').forEach(input => {
+            input.addEventListener('keydown', function(e) {
+                if (e.key === 'Enter') saveBalances();
+            });
+        });
+
+        // === Init ===
+        updateUI();
+    </script>
+
+</body>
+</html>
